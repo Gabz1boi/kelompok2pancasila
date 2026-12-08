@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ragam Budaya Nusantara — Game Edukasi Pancasila</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Kanvas konfeti (hanya aktif untuk skor sempurna 8/8) -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Header Navigasi Atas -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-flag" aria-hidden="true">🇮🇩</span>
+        <div>
+          <div class="brand-title">Ragam Budaya Nusantara</div>
+          <div class="brand-sub">Sila ke-3 • Persatuan Indonesia</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-sound" class="btn-icon" type="button" aria-label="Matikan atau nyalakan suara" title="Efek Suara">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span class="btn-icon-label" id="sound-label">Suara On</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- ==================== LAYAR 1: HALAMAN AWAL ==================== -->
+    <section id="screen-home" class="screen active" aria-labelledby="home-title">
+      <div class="hero-card">
+        <div class="pill-row">
+          <span class="pill pill-red">Pancasila Sila ke-3</span>
+          <span class="pill pill-gold">Bhinneka Tunggal Ika</span>
+          <span class="pill pill-mint">Edisi Mahasiswa</span>
+        </div>
+
+        <h1 id="home-title" class="hero-title">
+          Ragam Budaya <span class="highlight-text">Nusantara</span>
+        </h1>
+        <p class="hero-tagline">
+          Beda-beda budayanya, satu Indonesiaku! Yuk uji seberapa kenal kamu sama kekayaan tanah air lewat tantangan gacha &amp; pencocokan seru.
+        </p>
+
+        <form id="player-form" class="player-form" novalidate>
+          <div class="form-group">
+            <label for="input-nama">Nama Lengkap</label>
+            <input
+              type="text"
+              id="input-nama"
+              name="nama"
+              placeholder="Contoh: Nadya Putri"
+              autocomplete="name"
+              maxlength="60"
+              required
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="select-prodi">Program Studi</label>
+              <select id="select-prodi" name="prodi" required>
+                <option value="">-- Pilih Prodi --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-angkatan">Angkatan</label>
+              <select id="select-angkatan" name="angkatan" required>
+                <option value="">-- Pilih Angkatan --</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="form-alert" class="alert-box hidden" role="alert"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+              Mulai Main — Gaskeun! 🚀
+            </button>
+            <button type="button" id="btn-open-leaderboard" class="btn btn-secondary btn-lg">
+              Lihat Papan Peringkat 🏆
+            </button>
+          </div>
+        </form>
+
+        <div class="rules-strip">
+          <div class="rule-item"><span>🎴</span> <strong>1x Kesempatan:</strong> Tiap mahasiswa main sekali aja, jadi fokus ya!</div>
+          <div class="rule-item"><span>🧩</span> <strong>8 Pasangan:</strong> Cocokkan nama &amp; foto budaya secepat mungkin.</div>
+          <div class="rule-item"><span>⏱️</span> <strong>Batas Waktu:</strong> <span id="home-time-limit">180</span> detik per sesi.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR 2: GACHA KARTU ==================== -->
+    <section id="screen-gacha" class="screen" aria-labelledby="gacha-title">
+      <div class="section-header">
+        <span class="pill pill-purple">Tahap 1 • Gacha Kategori</span>
+        <h2 id="gacha-title" class="section-title">Pilih 1 Kartu Misteri! 🎴</h2>
+        <p id="gacha-subtitle" class="section-subtitle">
+          Ada 6 kategori budaya Nusantara yang sudah diacak. Klik satu kartu buat nentuin tantanganmu!
+        </p>
+      </div>
+
+      <div id="gacha-grid" class="gacha-grid" role="list" aria-label="Enam kartu kategori misteri">
+        <!-- Diisi via script.js -->
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR 3: PERMAINAN PENCOCOKAN ==================== -->
+    <section id="screen-game" class="screen" aria-labelledby="game-category-title">
+      <div class="game-hud">
+        <div class="hud-left">
+          <span id="game-category-badge" class="pill pill-gold">Kategori</span>
+          <h2 id="game-category-title" class="hud-title">Permainan Pencocokan</h2>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-chip stat-progress" aria-live="polite">
+            <span class="stat-label">Terpasang</span>
+            <strong id="game-progress">0/8</strong>
+          </div>
+          <div id="timer-chip" class="stat-chip stat-timer" aria-live="off">
+            <span class="stat-label">Waktu</span>
+            <strong id="game-timer">00:00</strong>
+            <span id="game-timer-max" class="stat-max">/ 03:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="game-tip-bar">
+        <span aria-hidden="true">💡</span>
+        <span id="game-instruction">
+          <strong>Cara main:</strong> Seret (<em>drag</em>) kartu nama ke gambar yang pas, atau <strong>tap kartu nama</strong> lalu <strong>tap gambarnya</strong>!
+        </span>
+      </div>
+
+      <!-- Bank Kartu Nama -->
+      <div class="name-bank-wrapper">
+        <div class="bank-header">
+          <h3>Kartu Nama Budaya</h3>
+          <span id="selected-indicator" class="selected-indicator hidden">Sedang memilih: <strong id="selected-name-text"></strong></span>
+        </div>
+        <div id="name-bank" class="name-bank" aria-label="Daftar kartu nama budaya">
+          <!-- Diisi via script.js -->
+        </div>
+      </div>
+
+      <!-- Grid Kartu Gambar -->
+      <div id="image-grid" class="image-grid" aria-label="Daftar kartu gambar budaya">
+        <!-- Diisi via script.js -->
+      </div>
+
+      <div class="game-submit-bar">
+        <button id="btn-submit-answers" type="button" class="btn btn-primary btn-lg">
+          Kirim Jawaban ✅
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== LAYAR 4: HASIL + PAPAN PERINGKAT ==================== -->
+    <section id="screen-results" class="screen" aria-labelledby="results-title">
+      <!-- Bagian Review Jawaban (tampil jika baru selesai main) -->
+      <div id="review-section" class="review-section hidden">
+        <div class="section-header">
+          <span class="pill pill-mint">Belajar Budaya Nusantara</span>
+          <h2 id="results-title" class="section-title">Kunci Jawaban &amp; Daerah Asal 📚</h2>
+          <p id="review-summary-text" class="section-subtitle"></p>
+        </div>
+
+        <div id="review-grid" class="review-grid">
+          <!-- Diisi via script.js -->
+        </div>
+
+        <div class="unity-banner">
+          <div class="unity-icon" aria-hidden="true">🇮🇩</div>
+          <div>
+            <h3>Bhinneka Tunggal Ika</h3>
+            <p>
+              Berbeda-beda suku, bahasa, rumah adat, dan tradisi — tapi semuanya satu kebanggaan Indonesia. Kenal budayanya, jaga persatuannya!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bagian Papan Peringkat -->
+      <div class="leaderboard-card">
+        <div class="leaderboard-header">
+          <div>
+            <span class="pill pill-gold">Hall of Fame Kampus</span>
+            <h2 class="section-title" style="margin-top: 6px;">Papan Peringkat Nusantara 🏆</h2>
+            <p class="section-subtitle" style="margin: 4px 0 0;">
+              Diurutkan dari skor tertinggi, lalu waktu tercepat.
+            </p>
+          </div>
+          <div class="leaderboard-top-actions">
+            <button id="btn-play-again" type="button" class="btn btn-primary">
+              Main Lagi (Pemain Baru) 🔄
+            </button>
+          </div>
+        </div>
+
+        <div class="leaderboard-filters">
+          <div class="filter-group">
+            <label for="filter-category">Filter Kategori</label>
+            <select id="filter-category">
+              <option value="all">Semua Kategori</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="filter-prodi">Filter Prodi</label>
+            <select id="filter-prodi">
+              <option value="all">Semua Prodi</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nama</th>
+                <th>Prodi</th>
+                <th>Angkatan</th>
+                <th>Kategori</th>
+                <th>Skor</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body">
+              <!-- Diisi via script.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="leaderboard-empty" class="empty-state hidden">
+          Belum ada data peringkat untuk filter ini. Yuk jadi yang pertama main! ✨
+        </div>
+
+        <div class="leaderboard-footer-actions">
+          <button id="btn-export-csv" type="button" class="btn btn-mint">
+            Ekspor CSV 📥
+          </button>
+          <button id="btn-reset-board" type="button" class="btn btn-danger-outline">
+            Reset Papan Peringkat 🔒
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>
+      <strong>Ragam Budaya Nusantara</strong> • Edukasi Pancasila Sila ke-3 (Persatuan Indonesia) •
+      <button id="btn-open-credits" type="button" class="link-button">Kredit Gambar</button>
+    </p>
+  </footer>
+
+  <!-- ==================== POPUP 1: REVEAL TEMA + HITUNG MUNDUR ==================== -->
+  <div id="popup-reveal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reveal-category-name">
+    <div class="modal-card reveal-card">
+      <div id="reveal-theme-stage" class="reveal-stage">
+        <div id="reveal-icon" class="reveal-icon" aria-hidden="true">🏛️</div>
+        <span class="pill pill-gold">Tema Kamu!</span>
+        <h2 id="reveal-category-name" class="reveal-title">Rumah Adat</h2>
+        <p id="reveal-cheer" class="reveal-cheer">Kamu dapet Rumah Adat! Siap jadi arsitek budaya?</p>
+      </div>
+
+      <div id="reveal-countdown-stage" class="countdown-stage hidden" aria-live="assertive">
+        <div id="countdown-number" class="countdown-number">3</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== POPUP 2: PERMAINAN SELESAI ==================== -->
+  <div id="popup-finish" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="finish-title">
+    <div class="modal-card finish-card">
+      <div id="finish-badge" class="finish-emoji" aria-hidden="true">🎉</div>
+      <h2 id="finish-title" class="finish-title">Permainan Selesai! 🎉</h2>
+      <p id="finish-reason" class="finish-reason hidden">Waktu habis! Jawabanmu otomatis dikirim.</p>
+
+      <div class="finish-stats">
+        <div class="finish-stat-box box-yellow">
+          <span>Skor Kamu</span>
+          <strong id="finish-score">8/8</strong>
+        </div>
+        <div class="finish-stat-box box-mint">
+          <span>Waktu</span>
+          <strong id="finish-time">01:12</strong>
+        </div>
+      </div>
+
+      <p id="finish-comment" class="finish-comment">Sempurna! Kamu emang anak Nusantara sejati!</p>
+
+      <button id="btn-go-results" type="button" class="btn btn-primary btn-lg" style="width: 100%;">
+        Lihat Hasil &amp; Peringkat 🏆
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI UMUM ==================== -->
+  <div id="modal-confirm" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-card confirm-card">
+      <h3 id="confirm-title" class="modal-title">Konfirmasi</h3>
+      <p id="confirm-message" class="modal-text">Yakin mau kirim? Masih ada yang kosong lho.</p>
+      <div class="modal-actions">
+        <button id="btn-confirm-cancel" type="button" class="btn btn-secondary">Cek Lagi</button>
+        <button id="btn-confirm-ok" type="button" class="btn btn-primary">Ya, Kirim!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL RESET PIN ADMIN ==================== -->
+  <div id="modal-pin" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="modal-card confirm-card">
+      <h3 id="pin-title" class="modal-title">Reset Papan Peringkat 🔒</h3>
+      <p class="modal-text">
+        Khusus panitia/admin. Masukkan PIN untuk menghapus semua data papan peringkat di browser ini.
+      </p>
+      <div class="form-group" style="text-align: left; margin-bottom: 12px;">
+        <label for="input-admin-pin">PIN Admin</label>
+        <input type="password" id="input-admin-pin" inputmode="numeric" placeholder="Masukkan PIN..." autocomplete="off" />
+      </div>
+      <div id="pin-error" class="alert-box hidden" role="alert"></div>
+      <div class="modal-actions">
+        <button id="btn-pin-cancel" type="button" class="btn btn-secondary">Batal</button>
+        <button id="btn-pin-confirm" type="button" class="btn btn-danger">Hapus Semua Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KREDIT GAMBAR ==================== -->
+  <div id="modal-credits" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="credits-title">
+    <div class="modal-card credits-card">
+      <div class="credits-header">
+        <div>
+          <h3 id="credits-title" class="modal-title">Kredit Gambar &amp; Lisensi 📷</h3>
+          <p class="modal-sub">Semua foto disimpan lokal dan bersumber dari lisensi terbuka (Wikimedia Commons).</p>
+        </div>
+        <button id="btn-close-credits" type="button" class="btn-icon" aria-label="Tutup kredit gambar">✕</button>
+      </div>
+      <div id="credits-list" class="credits-list">
+        <!-- Diisi via credits.js -->
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="credits.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
